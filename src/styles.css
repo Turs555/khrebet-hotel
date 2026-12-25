@@ -1,0 +1,486 @@
+@import "tailwindcss";
+@import "./styles/fonts.css";
+
+:root {
+  --bg-slate: #0E1412;
+  --bg-card: #151E1B;
+  --bg-raised: #1C2723;
+  --bg-cookie: #121A17;
+  --ink-1: #F1F3EF;
+  --ink-2: #A8B3AD;
+  --ink-3: #8F9C95;
+  --accent-cedar: #C98A5B;
+  --accent-cedar-hover: #D69B6E;
+  --accent-cedar-ink: #0E1412;
+  --line: rgba(241, 243, 239, 0.12);
+  --line-strong: rgba(241, 243, 239, 0.24);
+  --ease-ridge: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    background: var(--bg-slate);
+    color: var(--ink-1);
+    font-family: 'Golos Text', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    color-scheme: dark;
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg-slate);
+    color: var(--ink-1);
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background: rgba(201, 138, 91, 0.28);
+    color: var(--ink-1);
+  }
+
+  a,
+  button,
+  input,
+  select {
+    font-family: inherit;
+    caret-color: var(--accent-cedar);
+  }
+
+  section[id] {
+    scroll-margin-top: 72px;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-cedar);
+    outline-offset: 2px;
+  }
+}
+
+.font-display {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 500;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 2.5D Parallax Runway */
+.parallax-runway {
+  position: relative;
+  height: 100svh;
+  background: var(--bg-slate);
+}
+
+@media (min-width: 768px) {
+  .parallax-runway {
+    height: 170svh;
+  }
+}
+
+html[data-reduced-motion="true"] .parallax-runway {
+  height: 100svh;
+}
+
+.parallax-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  width: 100%;
+  overflow: hidden;
+  background: var(--bg-slate);
+}
+
+.parallax-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform-origin: center center;
+  will-change: transform;
+  pointer-events: none;
+}
+
+.parallax-layer img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 42%;
+  display: block;
+}
+
+/* Giant Z-sandwiched cover wordmark */
+.cover-wordmark {
+  position: absolute;
+  top: 10%;
+  left: 6%;
+  right: 6%;
+  z-index: 20;
+  margin: 0;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 500;
+  font-size: clamp(4.4rem, min(13.8vw, 22dvh), 10.6rem);
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  color: #F4F6F2;
+  text-shadow: 0 4px 28px rgba(14, 20, 18, 0.28);
+  user-select: none;
+  pointer-events: none;
+  will-change: transform;
+}
+
+@media (max-width: 767px) {
+  .cover-wordmark {
+    top: 12%;
+    left: 5%;
+    font-size: clamp(4.1rem, 19.5vw, 5.6rem);
+  }
+}
+
+/* Stealth top header: hidden at p = 0 */
+.chrome-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  background: rgba(14, 20, 18, 0.86);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-6px);
+  transition: opacity 220ms var(--ease-ridge), visibility 220ms var(--ease-ridge), transform 220ms var(--ease-ridge);
+}
+
+.chrome-header[data-visible="true"] {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+/* Scroll-drawn topographic ridge map (pathLength="1") */
+.topo-contour,
+.topo-trail-mask {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 1200ms var(--ease-ridge);
+}
+
+.topo-d1 {
+  transition-delay: 0ms;
+}
+
+.topo-d2 {
+  transition-delay: 110ms;
+}
+
+.topo-d3 {
+  transition-delay: 220ms;
+}
+
+.topo-d4 {
+  transition-delay: 320ms;
+}
+
+.topo-trail-mask {
+  transition-duration: 1350ms;
+  transition-delay: 260ms;
+}
+
+.topo-map.is-drawn .topo-contour,
+.topo-map.is-drawn .topo-trail-mask {
+  stroke-dashoffset: 0;
+}
+
+@supports (animation-timeline: view()) {
+  @keyframes ridgeDrawLine {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  .topo-map .topo-contour,
+  .topo-map .topo-trail-mask {
+    transition: none;
+    animation: ridgeDrawLine linear both;
+    animation-timeline: view();
+    animation-range: entry 8% cover 52%;
+  }
+
+  .topo-map .topo-d2 {
+    animation-range: entry 12% cover 56%;
+  }
+
+  .topo-map .topo-d3 {
+    animation-range: entry 16% cover 60%;
+  }
+
+  .topo-map .topo-d4 {
+    animation-range: entry 20% cover 64%;
+  }
+
+  .topo-map .topo-trail-mask {
+    animation-range: entry 22% cover 66%;
+  }
+}
+
+/* Darkroom architectural lookbook develop effect */
+.picture-develops {
+  filter: grayscale(0.85) contrast(1.08);
+  transform: scale(1.015);
+  transition: filter 1400ms var(--ease-ridge), transform 1400ms var(--ease-ridge);
+}
+
+.lookbook-frame.is-developed .picture-develops {
+  filter: grayscale(0) contrast(1);
+  transform: scale(1);
+}
+
+/* Uniquely styled CookieConsent (dark wet-basalt architectural card) */
+.cookie-basalt-card {
+  position: fixed;
+  z-index: 38;
+  bottom: 84px;
+  left: 12px;
+  right: 12px;
+  padding: 16px;
+  background: var(--bg-cookie);
+  border: 1px solid var(--line-strong);
+  border-radius: 2px;
+  color: var(--ink-1);
+}
+
+@media (min-width: 768px) {
+  .cookie-basalt-card {
+    bottom: 16px;
+    left: auto;
+    right: 16px;
+    width: min(392px, calc(100vw - 32px));
+    padding: 16px 20px;
+  }
+}
+
+/* Explicit interactive property transitions */
+.press-btn {
+  transition: background-color 180ms var(--ease-ridge), border-color 180ms var(--ease-ridge), color 180ms var(--ease-ridge), transform 140ms var(--ease-ridge);
+}
+
+.press-btn:active {
+  transform: scale(0.97);
+}
+
+.addon-option-row {
+  transition: background-color 180ms var(--ease-ridge), border-color 180ms var(--ease-ridge);
+}
+
+.topo-pin {
+  cursor: pointer;
+  outline: none;
+}
+
+.topo-pin:focus-visible .pin-focus {
+  stroke: var(--accent-cedar);
+  stroke-width: 2;
+  opacity: 1;
+}
+
+.topo-pin .pin-ring {
+  transition: transform 180ms var(--ease-ridge);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .topo-pin:hover .pin-ring {
+    transform: scale(1.12);
+  }
+}
+
+.unit-card-swap {
+  animation: ridgeSwap 220ms var(--ease-ridge) both;
+}
+
+@keyframes ridgeSwap {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Weighted slide-over native <dialog> booking drawer */
+dialog.booking-dialog {
+  margin: 0 0 0 auto;
+  padding: 0;
+  width: min(460px, 100vw);
+  height: 100svh;
+  max-height: 100svh;
+  max-width: 100vw;
+  border: none;
+  border-left: 1px solid var(--line-strong);
+  border-radius: 0;
+  background: var(--bg-card);
+  color: var(--ink-1);
+}
+
+dialog.booking-dialog::backdrop {
+  background: rgba(6, 9, 8, 0.72);
+  transition: opacity 220ms var(--ease-ridge);
+}
+
+dialog.booking-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  animation: drawerEnter 260ms var(--ease-ridge) both;
+}
+
+dialog.booking-dialog[data-closing="true"] {
+  animation: drawerExit 180ms var(--ease-ridge) both;
+}
+
+dialog.booking-dialog[data-closing="true"]::backdrop {
+  opacity: 0;
+}
+
+@keyframes drawerEnter {
+  from {
+    opacity: 0;
+    transform: translateX(36px);
+    clip-path: inset(0 0 0 6%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes drawerExit {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+    clip-path: inset(0 0 0 0);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(28px);
+    clip-path: inset(0 0 0 4%);
+  }
+}
+
+.ridge-check {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  width: 44px;
+  height: 44px;
+  margin: -12px;
+  flex: 0 0 44px;
+  border: none;
+  background: transparent;
+  display: grid;
+  place-content: center;
+  cursor: pointer;
+}
+
+.ridge-check::after {
+  content: '';
+  grid-area: 1 / 1;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--line-strong);
+  border-radius: 2px;
+  background: var(--bg-slate);
+  transition: background-color 140ms var(--ease-ridge), border-color 140ms var(--ease-ridge);
+}
+
+.ridge-check::before {
+  content: '';
+  grid-area: 1 / 1;
+  position: relative;
+  z-index: 1;
+  width: 10px;
+  height: 10px;
+  margin: 5px;
+  background: var(--bg-slate);
+  clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+  transform: scale(0);
+  transition: transform 140ms var(--ease-ridge);
+}
+
+.ridge-check:checked::after {
+  background: var(--accent-cedar);
+  border-color: var(--accent-cedar);
+}
+
+.ridge-check:checked::before {
+  transform: scale(1);
+}
+
+/* Reduced motion parity */
+html[data-reduced-motion="true"] .parallax-layer,
+html[data-reduced-motion="true"] .cover-wordmark {
+  transform: none !important;
+  will-change: auto;
+}
+
+html[data-reduced-motion="true"] .topo-contour,
+html[data-reduced-motion="true"] .topo-trail-mask {
+  stroke-dashoffset: 0 !important;
+  animation: none !important;
+  transition: none !important;
+}
+
+html[data-reduced-motion="true"] .picture-develops {
+  filter: none !important;
+  transform: none !important;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .parallax-runway {
+    height: 100svh !important;
+  }
+  .parallax-layer,
+  .cover-wordmark {
+    transform: none !important;
+    will-change: auto;
+  }
+  .topo-contour,
+  .topo-trail-mask {
+    stroke-dashoffset: 0 !important;
+    animation: none !important;
+    transition: none !important;
+  }
+  .picture-develops {
+    filter: none !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .unit-card-swap,
+  dialog.booking-dialog[open],
+  dialog.booking-dialog[data-closing="true"] {
+    animation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+}
